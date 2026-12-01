@@ -14,7 +14,6 @@ use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
-use Rector\TypeDeclaration\Rector\ClassMethod\ParamTypeByMethodCallTypeRector;
 
 return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->paths([
@@ -49,7 +48,6 @@ return static function (RectorConfig $rectorConfig): void {
         __DIR__ . '/.build',
         ClassPropertyAssignToConstructorPromotionRector::class,
         LocallyCalledStaticMethodToNonStaticRector::class,
-        ParamTypeByMethodCallTypeRector::class,
         ReadOnlyPropertyRector::class,
         RemoveUselessVarTagRector::class,
     ]);
