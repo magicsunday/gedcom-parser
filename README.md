@@ -188,8 +188,9 @@ render them without re-parsing:
 
 - `EventDetail::$date` (`?DateValue`) — the `DATE_VALUE` grammar (qualifiers `ABT` / `CAL` /
   `EST`, ranges `BEF` / `AFT` / `BET … AND …`, periods `FROM` / `TO`, interpreted and phrase
-  dates) around one or two calendar-aware `CalendarDate`s (every GEDCOM calendar, plus `B.C.`
-  and dual `1699/00` years). `CalendarDate::toJulianDay()` gives a calendar-independent Julian
+  dates) around one or two calendar-aware `CalendarDate`s (every calendar of the 5.5.1 `@#D…@`
+  escapes, plus `B.C.` and dual `1699/00` years. The 7.0 calendar keywords and `BCE` are not read
+  yet, see #283). `CalendarDate::toJulianDay()` gives a calendar-independent Julian
   Day Number for sorting and comparison (Gregorian, Julian, Hebrew and French Republican. A Roman or
   unknown calendar gives `null`).
 - `EventDetail::$plac` (`?PlaceValue`) — the comma-separated jurisdiction hierarchy, with a
