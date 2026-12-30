@@ -8,8 +8,8 @@ Guide for LLM-based assistants (Claude, Codex, Copilot, …) working in this rep
 
 ## 1) Project scope & principles
 
-**Objective:** a spec-conformant, streaming **GEDCOM** file parser. Today it targets
-**GEDCOM 5.5.1**; **GEDCOM 7.0** support is planned (see the tracking issue). The
+**Objective:** a spec-conformant, streaming **GEDCOM** file parser. It reads
+**GEDCOM 5.5.1** and **GEDCOM 7.0**, the latter with known gaps (#282, #283). The
 overriding goal is **100 % conformance to the GEDCOM grammar** — the authoritative
 specs are vendored under [`docs/spec/`](docs/spec/) (5.5.1 PDF + errata, 7.0 PDF, and
 the machine-readable 7.0 YAML registry).
@@ -45,8 +45,9 @@ the machine-readable 7.0 YAML registry).
 **Error handling**
 
 * Throw **project-specific exceptions** from `MagicSunday\Gedcom\Exception\*`, never bare
-  `\RuntimeException` / `\InvalidArgumentException`. Every library exception implements
-  `ExceptionInterface` so consumers can `catch (ExceptionInterface $e)`. Carry structured
+  `\RuntimeException` / `\InvalidArgumentException`. Every class in that namespace implements
+  `ExceptionInterface` so consumers can `catch (ExceptionInterface $e)`. A non-positive byte
+  cap given to `Reader` is a programming error and raises the SPL class. Carry structured
   context (offending line, line number, …); avoid method names that clash with
   `\Exception` built-ins (`getLine()`/`getCode()` are taken → use `getRawLine()`,
   `getLineNumber()`, …).
@@ -189,8 +190,8 @@ two consecutive clean rounds. For a parser change that is at least:
 
 * **`gedcom-parser-reviewer`** — GEDCOM 5.5.1/7.0 conformance (rules G1–G13). It is a
   curated subset, not a full-spec oracle; it consults `docs/spec/` for anything else.
-* **`php-reviewer`** — universal PHP house style.
-* **`test-quality-reviewer`** — test-quality rules.
+* **`reviewer:php`** — universal PHP house style.
+* **`reviewer:test-quality`** — test-quality rules.
 * plus general correctness / simplification reviewers.
 
 Compose, never hand-pick a subset. See the repository's audit tooling / the user's
@@ -215,13 +216,8 @@ src/
     Exception/**                                # domain exceptions (ExceptionInterface)
 tests/
     *Test.php, files/*.ged                      # PHPUnit + the .ged fixture corpus
-docs/spec/                                      # vendored GEDCOM specs (export-ignored)
+docs/spec/                                      # vendored GEDCOM specs (documents export-ignored)
 ```
-
-> The current per-structure `Parser`/`Model`/`Interfaces`/`Traits` layout and the
-> untyped `DataObject` result are being refactored toward a grammar-derived tokeniser +
-> declarative per-version schema + typed value objects (see the tracking issue). New work
-> should move **toward** typed value objects, not add to the untyped bag.
 
 ---
 
