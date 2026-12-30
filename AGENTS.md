@@ -189,8 +189,8 @@ two consecutive clean rounds. For a parser change that is at least:
 
 * **`gedcom-parser-reviewer`** — GEDCOM 5.5.1/7.0 conformance (rules G1–G13). It is a
   curated subset, not a full-spec oracle; it consults `docs/spec/` for anything else.
-* **`php-reviewer`** — universal PHP house style.
-* **`test-quality-reviewer`** — test-quality rules.
+* **`reviewer:php`** — universal PHP house style.
+* **`reviewer:test-quality`** — test-quality rules.
 * plus general correctness / simplification reviewers.
 
 Compose, never hand-pick a subset. See the repository's audit tooling / the user's
