@@ -45,8 +45,9 @@ the machine-readable 7.0 YAML registry).
 **Error handling**
 
 * Throw **project-specific exceptions** from `MagicSunday\Gedcom\Exception\*`, never bare
-  `\RuntimeException` / `\InvalidArgumentException`. Every library exception implements
-  `ExceptionInterface` so consumers can `catch (ExceptionInterface $e)`. Carry structured
+  `\RuntimeException` / `\InvalidArgumentException`. Every class in that namespace implements
+  `ExceptionInterface` so consumers can `catch (ExceptionInterface $e)`. A non-positive byte
+  cap given to `Reader` is a programming error and raises the SPL class. Carry structured
   context (offending line, line number, …); avoid method names that clash with
   `\Exception` built-ins (`getLine()`/`getCode()` are taken → use `getRawLine()`,
   `getLineNumber()`, …).

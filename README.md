@@ -204,7 +204,7 @@ raw text.
 
 The parser reads any readable stream — including non-seekable ones such as a pipe
 (`cat tree.ged | your-app`) or a network response body — and accepts all four GEDCOM 5.5.1
-line terminators (CR, LF, CRLF and LFCR), so classic-Mac (CR-only) files parse correctly. An on-disk file has to carry the `.ged` extension.
+line terminators (CR, LF, CRLF and LFCR), so classic-Mac (CR-only) files parse correctly. An on-disk file is only accepted when its name ends in `ged`, in any letter case.
 Blank and whitespace-only lines — which some exporters append, most commonly after the
 trailer — are skipped rather than mis-parsed, while line numbers in error messages stay
 aligned with the physical file.
@@ -224,9 +224,10 @@ as Windows-1252, and an explicit codepage (`WINDOWS-1250`, `CP1257`, …) decode
 codepage when the platform's `iconv` carries it, falling back to Windows-1252 otherwise. Reading
 requires the `ext-mbstring`, `ext-intl` and `ext-iconv` extensions.
 
-Every parser and stream failure implements
+Parser and stream failures that the library raises implement
 `MagicSunday\Gedcom\Exception\ExceptionInterface`, so they can be caught as a single group.
-A non-positive byte cap is a programming error and raises the SPL `\InvalidArgumentException`.
+An exception thrown by a stream you supply passes through unchanged, and a non-positive byte
+cap is a programming error that raises the SPL `\InvalidArgumentException`.
 
 
 ## Development
