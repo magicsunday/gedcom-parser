@@ -190,7 +190,8 @@ render them without re-parsing:
   `EST`, ranges `BEF` / `AFT` / `BET … AND …`, periods `FROM` / `TO`, interpreted and phrase
   dates) around one or two calendar-aware `CalendarDate`s (every GEDCOM calendar, plus `B.C.`
   and dual `1699/00` years). `CalendarDate::toJulianDay()` gives a calendar-independent Julian
-  Day Number for sorting and comparison (Gregorian and Julian; the other calendars follow).
+  Day Number for sorting and comparison (Gregorian, Julian, Hebrew and French Republican. A Roman or
+  unknown calendar gives `null`).
 - `EventDetail::$plac` (`?PlaceValue`) — the comma-separated jurisdiction hierarchy, with a
   `mapped()` view onto the place `FORM` labels (the place's own `FORM`, or the `HEAD.PLAC.FORM`
   default the header declares once for every place that carries none) and the `MAP` geographic
@@ -203,7 +204,7 @@ raw text.
 
 The parser reads any readable stream — including non-seekable ones such as a pipe
 (`cat tree.ged | your-app`) or a network response body — and accepts all four GEDCOM 5.5.1
-line terminators (CR, LF, CRLF and LFCR), so classic-Mac (CR-only) files parse correctly.
+line terminators (CR, LF, CRLF and LFCR), so classic-Mac (CR-only) files parse correctly. An on-disk file has to carry the `.ged` extension.
 Blank and whitespace-only lines — which some exporters append, most commonly after the
 trailer — are skipped rather than mis-parsed, while line numbers in error messages stay
 aligned with the physical file.
@@ -223,9 +224,9 @@ as Windows-1252, and an explicit codepage (`WINDOWS-1250`, `CP1257`, …) decode
 codepage when the platform's `iconv` carries it, falling back to Windows-1252 otherwise. Reading
 requires the `ext-mbstring`, `ext-intl` and `ext-iconv` extensions.
 
-Every exception the library throws implements
-`MagicSunday\Gedcom\Exception\ExceptionInterface`, so all parser and stream failures can
-be caught as a single group.
+Every parser and stream failure implements
+`MagicSunday\Gedcom\Exception\ExceptionInterface`, so they can be caught as a single group.
+A non-positive byte cap is a programming error and raises the SPL `\InvalidArgumentException`.
 
 
 ## Development
@@ -280,7 +281,7 @@ $parser = TypedGedcomParser::create(GedcomVersion::V551, [
 ]);
 
 foreach ($parser->parse($stream) as $record) {
-    // one typed IndividualRecord or FamilyRecord at a time, in document order (parse() yields, so
+    // one typed record at a time, in document order (parse() yields, so
     // a large file is never held in memory); wrap in iterator_to_array() if you need the full list
 }
 ```
@@ -333,7 +334,7 @@ title). A file's format classifies what it depicts version-specifically: GEDCOM 
 `null` in the other version. Enumerated GEDCOM 7.0 values (a medium, an individual's sex, a
 a name type) stay plain strings so an extension or unlisted value is
 preserved, and the known standard values of each set are available as typed constants under
-`MagicSunday\Gedcom\Enumeration` (`MediumType`, `Sex`, `Pedigree`, `NameType` — e.g.
+`MagicSunday\Gedcom\Enumeration` (`MediumType`, `Sex`, `PedigreeType`, `NameType` — e.g.
 `MediumType::PHOTO`, `Sex::FEMALE`) for discoverable comparison. Every record additionally exposes its GEDCOM 7.0 record-level external
 identifiers — any number of `UID` values (a `list` of raw strings) and any number of `EXID`
 identifiers (each a typed `ExternalIdentifier` carrying the identifier plus an optional `TYPE`

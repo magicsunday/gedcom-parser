@@ -8,8 +8,8 @@ Guide for LLM-based assistants (Claude, Codex, Copilot, …) working in this rep
 
 ## 1) Project scope & principles
 
-**Objective:** a spec-conformant, streaming **GEDCOM** file parser. Today it targets
-**GEDCOM 5.5.1**; **GEDCOM 7.0** support is planned (see the tracking issue). The
+**Objective:** a spec-conformant, streaming **GEDCOM** file parser. It reads
+**GEDCOM 5.5.1** and **GEDCOM 7.0**. The
 overriding goal is **100 % conformance to the GEDCOM grammar** — the authoritative
 specs are vendored under [`docs/spec/`](docs/spec/) (5.5.1 PDF + errata, 7.0 PDF, and
 the machine-readable 7.0 YAML registry).
@@ -215,13 +215,8 @@ src/
     Exception/**                                # domain exceptions (ExceptionInterface)
 tests/
     *Test.php, files/*.ged                      # PHPUnit + the .ged fixture corpus
-docs/spec/                                      # vendored GEDCOM specs (export-ignored)
+docs/spec/                                      # vendored GEDCOM specs (documents export-ignored)
 ```
-
-> The current per-structure `Parser`/`Model`/`Interfaces`/`Traits` layout and the
-> untyped `DataObject` result are being refactored toward a grammar-derived tokeniser +
-> declarative per-version schema + typed value objects (see the tracking issue). New work
-> should move **toward** typed value objects, not add to the untyped bag.
 
 ---
 
