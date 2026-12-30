@@ -15,6 +15,7 @@ use MagicSunday\Gedcom\Parser;
 use MagicSunday\Gedcom\StreamFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -269,12 +270,11 @@ class ParserTest extends TestCase
      */
     #[DataProvider('fixtureProvider')]
     #[Test]
+    #[DoesNotPerformAssertions]
     public function parsesFixtureWithoutError(string $file): void
     {
         // parse() throws on any malformed record, so reaching the end without an exception is the
         // assertion; the return type already guarantees a GedcomDocument.
-        $this->expectNotToPerformAssertions();
-
         $stream = (new StreamFactory())->createStreamFromFile($file);
         (new Parser($stream))->parse();
     }
