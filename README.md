@@ -205,7 +205,7 @@ raw text.
 
 The parser reads any readable stream — including non-seekable ones such as a pipe
 (`cat tree.ged | your-app`) or a network response body — and accepts all four GEDCOM 5.5.1
-line terminators (CR, LF, CRLF and LFCR), so classic-Mac (CR-only) files parse correctly. An on-disk file is only accepted when its name ends in `ged`, in any letter case.
+line terminators (CR, LF, CRLF and LFCR), so classic-Mac (CR-only) files parse correctly. A plain-file stream is only accepted when its name ends in `ged`, in any letter case. Other stream wrappers are not checked, and GEDZIP archives are read through `GedcomZipReader`.
 Blank and whitespace-only lines — which some exporters append, most commonly after the
 trailer — are skipped rather than mis-parsed, while line numbers in error messages stay
 aligned with the physical file.
