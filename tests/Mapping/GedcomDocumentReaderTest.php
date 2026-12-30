@@ -36,6 +36,7 @@ use MagicSunday\Gedcom\ValueObject\DateValue;
 use MagicSunday\Gedcom\ValueObject\PlaceValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -304,12 +305,11 @@ class GedcomDocumentReaderTest extends TestCase
      */
     #[Test]
     #[DataProvider('fixtureProvider')]
+    #[DoesNotPerformAssertions]
     public function readsEveryBundledFixtureWithoutError(string $file): void
     {
         // The read() call throws on any malformed record, so reaching the end without an exception
         // is the assertion; the return type already guarantees a GedcomDocument.
-        $this->expectNotToPerformAssertions();
-
         $reader = GedcomDocumentReader::create(
             self::STANDARD_RECORD_CLASSES,
             dirname(__DIR__, 2) . '/docs/spec/gedcom7-registries'

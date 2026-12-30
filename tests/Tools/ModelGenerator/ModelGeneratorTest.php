@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace MagicSunday\Gedcom\Test\Tools\ModelGenerator;
 
+use MagicSunday\Gedcom\Model\Note;
 use MagicSunday\Gedcom\Schema\Cardinality;
 use MagicSunday\Gedcom\Schema\GedcomVersion;
 use MagicSunday\Gedcom\Schema\RegistrySchemaLoader;
@@ -23,6 +24,8 @@ use MagicSunday\Gedcom\Tools\ModelGenerator\DomainClassifier;
 use MagicSunday\Gedcom\Tools\ModelGenerator\ModelGenerator;
 use MagicSunday\Gedcom\Tools\ModelGenerator\PropertySpec;
 use MagicSunday\Gedcom\Tools\ModelGenerator\TypeMapper;
+use MagicSunday\Gedcom\ValueObject\DateValue;
+use MagicSunday\Gedcom\ValueObject\RawSubstructure;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -95,8 +98,8 @@ class ModelGeneratorTest extends TestCase
         self::assertStringContainsString('public array $note = [],', $php);
         self::assertStringContainsString('@param list<Note>', $php);
         self::assertStringContainsString('public array $unknown = [],', $php);
-        self::assertStringContainsString('use MagicSunday\\Gedcom\\Model\\Note;', $php);
-        self::assertStringContainsString('use MagicSunday\\Gedcom\\ValueObject\\RawSubstructure;', $php);
+        self::assertStringContainsString('use ' . Note::class . ';', $php);
+        self::assertStringContainsString('use ' . RawSubstructure::class . ';', $php);
 
         // DATA is a pure container (no payload of its own) → deferred to its own class, not emitted.
         self::assertFalse(str_contains($php, '$data'), 'DATA is a pure container substructure, deferred.');
@@ -152,7 +155,7 @@ class ModelGeneratorTest extends TestCase
         );
 
         self::assertNotEmpty(token_get_all($php, TOKEN_PARSE));
-        self::assertStringContainsString('use MagicSunday\\Gedcom\\ValueObject\\DateValue;', $php);
+        self::assertStringContainsString('use ' . DateValue::class . ';', $php);
         self::assertStringContainsString('public ?DateValue $date = null,', $php);
         self::assertFalse(
             str_contains($php, '$addr'),
