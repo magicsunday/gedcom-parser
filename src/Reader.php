@@ -336,7 +336,7 @@ class Reader
                     } elseif ($this->encoding === self::ENCODING_CP1252) {
                         $decoded = mb_convert_encoding($line, 'UTF-8', self::ENCODING_CP1252);
                         $line    = $decoded !== false ? $decoded : $line;
-                    } elseif (($this->encoding !== null) && str_starts_with($this->encoding, 'Windows-')) {
+                    } elseif (str_starts_with($this->encoding, 'Windows-')) {
                         // A non-1252 Windows codepage: mbstring's coverage of the 125x range is
                         // partial (it throws for several of them), so transcode via iconv, which
                         // carries the full range; undefined slots are skipped rather than losing
