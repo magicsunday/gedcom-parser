@@ -191,8 +191,11 @@ render them without re-parsing:
   dates) around one or two calendar-aware `CalendarDate`s (every calendar of the 5.5.1 `@#D…@`
   escapes, plus `B.C.` and dual `1699/00` years. The 7.0 calendar keywords and `BCE` are not read
   yet, see #283). `CalendarDate::toJulianDay()` gives a calendar-independent Julian
-  Day Number for sorting and comparison (Gregorian, Julian, Hebrew and French Republican. A Roman or
-  unknown calendar gives `null`).
+  Day Number for sorting and comparison (Gregorian, Julian, Hebrew and French Republican. It gives
+  `null` for a Roman or unknown calendar, for a date with no year, for a Hebrew or French
+  Republican date with a `B.C.` year or a year below 1, for a Hebrew or French Republican
+  month/day combination that cannot occur in that year, and when the Hebrew conversion is
+  unavailable).
 - `EventDetail::$plac` (`?PlaceValue`) — the comma-separated jurisdiction hierarchy, with a
   `mapped()` view onto the place `FORM` labels (the place's own `FORM`, or the `HEAD.PLAC.FORM`
   default the header declares once for every place that carries none) and the `MAP` geographic
@@ -203,9 +206,12 @@ render them without re-parsing:
 Each property is `null` when its tag is absent or empty; the parsed object keeps the original
 raw text.
 
-The parser reads any readable stream — including non-seekable ones such as a pipe
-(`cat tree.ged | your-app`) or a network response body — and accepts all four GEDCOM 5.5.1
-line terminators (CR, LF, CRLF and LFCR), so classic-Mac (CR-only) files parse correctly. A plain-file stream is only accepted when its name ends in `ged`, in any letter case. Other stream wrappers are not checked, and GEDZIP archives are read through `GedcomZipReader`.
+The parser reads readable streams of every wrapper type — including non-seekable ones such as a
+pipe (`cat tree.ged | your-app`) or a network response body — with one exception: a plain-file
+stream is only accepted when its name ends in the letters `ged`, in any letter case. Other stream
+wrappers are not checked, and GEDZIP archives are read through `GedcomZipReader`. It accepts all
+four GEDCOM 5.5.1 line terminators (CR, LF, CRLF and LFCR), so classic-Mac (CR-only) files parse
+correctly.
 Blank and whitespace-only lines — which some exporters append, most commonly after the
 trailer — are skipped rather than mis-parsed, while line numbers in error messages stay
 aligned with the physical file.
@@ -223,7 +229,10 @@ transcoded to UTF-8: **ANSEL** (the 5.5.1 default, decoded via the bundled Z39.4
 beyond the 5.5.1 charset set, a Windows export is honoured too: a bare `ANSI` / `WINDOWS` decodes
 as Windows-1252, and an explicit codepage (`WINDOWS-1250`, `CP1257`, …) decodes with that exact
 codepage when the platform's `iconv` carries it, falling back to Windows-1252 otherwise. Reading
-requires the `ext-mbstring`, `ext-intl` and `ext-iconv` extensions.
+requires the `ext-mbstring`, `ext-intl` and `ext-iconv` extensions. GEDCOM 7.0 input is UTF-8 and
+carries no `HEAD.CHAR`, so it currently needs a UTF-8 byte-order mark to be recognised as UTF-8;
+without one it falls back to the ANSEL default and non-ASCII text is garbled (a known limit,
+see #282).
 
 Parser and stream failures that the library raises implement
 `MagicSunday\Gedcom\Exception\ExceptionInterface`, so they can be caught as a single group.

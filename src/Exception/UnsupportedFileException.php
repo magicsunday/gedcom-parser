@@ -14,8 +14,9 @@ namespace MagicSunday\Gedcom\Exception;
 use InvalidArgumentException;
 
 /**
- * Thrown when the reader is handed a file it does not support (only `.ged` files are
- * accepted).
+ * Thrown when a plain-file stream's name does not end in the letters `ged` (in any
+ * letter case). The check compares the last three letters of the stream URI and
+ * applies to plain-file streams only; other stream wrappers are not checked.
  *
  * @author  Rico Sonntag <mail@ricosonntag.de>
  * @license https://opensource.org/licenses/MIT
