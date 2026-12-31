@@ -222,8 +222,10 @@ transcoded to UTF-8: **ANSEL** (the 5.5.1 default, decoded via the bundled Z39.4
 **UTF-8**, **UNICODE** (UTF-16, little- or big-endian) and **ASCII**. As a real-world convenience
 beyond the 5.5.1 charset set, a Windows export is honoured too: a bare `ANSI` / `WINDOWS` decodes
 as Windows-1252, and an explicit codepage (`WINDOWS-1250`, `CP1257`, …) decodes with that exact
-codepage when the platform's `iconv` carries it, falling back to Windows-1252 otherwise. Reading
-requires the `ext-mbstring`, `ext-intl` and `ext-iconv` extensions.
+codepage when the platform's `iconv` carries it, falling back to Windows-1252 otherwise. A
+GEDCOM 7.0 document, which carries no `HEAD.CHAR`, is decoded as UTF-8 from its
+`HEAD.GEDC.VERS` declaration even without a byte-order mark. Reading requires the
+`ext-mbstring`, `ext-intl` and `ext-iconv` extensions.
 
 Parser and stream failures that the library raises implement
 `MagicSunday\Gedcom\Exception\ExceptionInterface`, so they can be caught as a single group.

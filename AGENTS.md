@@ -9,7 +9,7 @@ Guide for LLM-based assistants (Claude, Codex, Copilot, …) working in this rep
 ## 1) Project scope & principles
 
 **Objective:** a spec-conformant, streaming **GEDCOM** file parser. It reads
-**GEDCOM 5.5.1** and **GEDCOM 7.0**, the latter with known gaps (#282, #283). The
+**GEDCOM 5.5.1** and **GEDCOM 7.0**, the latter with known gaps (#283). The
 overriding goal is **100 % conformance to the GEDCOM grammar** — the authoritative
 specs are vendored under [`docs/spec/`](docs/spec/) (5.5.1 PDF + errata, 7.0 PDF, and
 the machine-readable 7.0 YAML registry).

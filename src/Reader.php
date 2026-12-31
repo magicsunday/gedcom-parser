@@ -20,14 +20,17 @@ use MagicSunday\Gedcom\Exception\UnsupportedEncodingException;
 use MagicSunday\Gedcom\Exception\UnsupportedFileException;
 use Psr\Http\Message\StreamInterface;
 
+use function array_pop;
 use function iconv;
 use function is_string;
 use function mb_convert_encoding;
 use function ord;
 use function preg_match;
+use function preg_split;
 use function restore_error_handler;
 use function set_error_handler;
 use function str_contains;
+use function str_ends_with;
 use function str_replace;
 use function str_starts_with;
 use function strcspn;
@@ -105,8 +108,9 @@ class Reader
     private const int MAX_CONSECUTIVE_EMPTY_READS = 10000;
 
     /**
-     * The maximum number of leading bytes scanned for the HEAD.CHAR declaration when no BOM
-     * decides the encoding. The (required) CHAR field always sits within the header.
+     * The maximum number of leading bytes scanned for the HEAD.CHAR declaration (and, when it
+     * is absent, the HEAD.GEDC.VERS declaration) when no BOM decides the encoding. Both fields
+     * always sit within the header.
      */
     private const int CHAR_SNIFF_LIMIT = 65536;
 
@@ -209,7 +213,7 @@ class Reader
 
     /**
      * The resolved source encoding (one of the ENCODING_* constants), or NULL until it has
-     * been determined from the BOM / HEAD.CHAR on the first read.
+     * been determined from the BOM / HEAD.CHAR / HEAD.GEDC.VERS on the first read.
      *
      * @var string|null
      */
@@ -298,8 +302,8 @@ class Reader
      */
     public function read(): bool
     {
-        // Determine the source encoding once, from the BOM / HEAD.CHAR, before any line is
-        // served, so no value is ever decoded under the wrong strategy.
+        // Determine the source encoding once, from the BOM / HEAD.CHAR / HEAD.GEDC.VERS, before
+        // any line is served, so no value is ever decoded under the wrong strategy.
         if ($this->encoding === null) {
             $this->resolveEncoding();
         }
@@ -494,8 +498,9 @@ class Reader
     }
 
     /**
-     * Determines the source encoding from a leading BOM or the HEAD.CHAR declaration and
-     * consumes a UTF-8 BOM. Runs once, before the first line is served.
+     * Determines the source encoding from a leading BOM, the HEAD.CHAR declaration or the
+     * HEAD.GEDC.VERS declaration and consumes a UTF-8 BOM. Runs once, before the first line
+     * is served.
      *
      * @return void
      *
@@ -550,9 +555,10 @@ class Reader
             }
         }
 
-        // A single-byte, ASCII-structured stream (ANSEL/ASCII/UTF-8): sniff the required CHAR
-        // field on the raw bytes (the level/tag framing is 0x00-0x7F under every candidate),
-        // defaulting to ANSEL (the 5.5.1 default) when it is absent.
+        // A single-byte, ASCII-structured stream (ANSEL/ASCII/UTF-8): sniff the CHAR field on
+        // the raw bytes (the level/tag framing is 0x00-0x7F under every candidate). GEDCOM 7.0
+        // carries no CHAR and is always UTF-8, so HEAD.GEDC.VERS decides before the ANSEL
+        // (5.5.1) default applies when CHAR is absent.
         $this->encoding = $this->sniffCharacterSet();
     }
 
@@ -621,9 +627,11 @@ class Reader
     /**
      * Scans the buffered header for the HEAD.CHAR declaration and maps it to a source
      * encoding, reading further chunks up to CHAR_SNIFF_LIMIT bytes. Does not consume the
-     * buffer — the header is still tokenised normally afterwards.
+     * buffer — the header is still tokenised normally afterwards. An explicit CHAR always
+     * wins; when no CHAR line is found, a HEAD.GEDC.VERS declaring a 7.x version resolves to UTF-8 (GEDCOM
+     * 7.0 carries no CHAR) and anything else to the ANSEL default of 5.5.1.
      *
-     * @return string The resolved ENCODING_* constant; ANSEL when no CHAR line is found.
+     * @return string The resolved ENCODING_* constant.
      *
      * @throws UnsupportedEncodingException When the declared character set cannot be decoded.
      * @throws InputTooLargeException       When the source exceeds the configured byte cap.
@@ -650,7 +658,7 @@ class Reader
                     return self::normaliseEncoding(trim($matches[1]));
                 }
 
-                return self::ENCODING_ANSEL;
+                return $this->defaultEncoding($head, true);
             }
 
             if ((strlen($this->buffer) - $this->bufferOffset) >= self::CHAR_SNIFF_LIMIT) {
@@ -663,8 +671,9 @@ class Reader
 
                 if (strlen($this->buffer) > $bufferedBytes) {
                     // Further bytes arrived: the CHAR value overruns the sniff window. Give up
-                    // rather than accept a value that may still be truncated.
-                    return self::ENCODING_ANSEL;
+                    // rather than accept a value that may still be truncated, and settle for
+                    // the version-based default from the window already buffered.
+                    return $this->defaultEncoding($head, false);
                 }
 
                 if ($this->eofReached) {
@@ -675,11 +684,82 @@ class Reader
 
                 // Neither grew nor reached EOF (a non-blocking stream momentarily without
                 // data): keep the sniff bounded by the cap and fall back to the default.
-                return self::ENCODING_ANSEL;
+                return $this->defaultEncoding($head, false);
             }
 
             $this->pullChunk();
         }
+    }
+
+    /**
+     * Resolves the encoding for a header that declares no HEAD.CHAR: UTF-8 when HEAD.GEDC.VERS
+     * declares a 7.x version (GEDCOM 7.0 is always UTF-8 and carries no CHAR), otherwise the
+     * ANSEL default of GEDCOM 5.5.1.
+     *
+     * @param string $head     The buffered header bytes within the sniff window.
+     * @param bool   $complete Whether $head reaches the end of the stream, so its final line is
+     *                         whole even without a terminator.
+     *
+     * @return string The resolved ENCODING_* constant.
+     */
+    private function defaultEncoding(string $head, bool $complete): string
+    {
+        return $this->declaresGedcom7($head, $complete)
+            ? self::ENCODING_UTF8
+            : self::ENCODING_ANSEL;
+    }
+
+    /**
+     * Whether the buffered header declares a GEDCOM 7.x version in HEAD.GEDC.VERS.
+     *
+     * The scan is structural — it tracks the HEAD record and its GEDC substructure — so a
+     * SOUR.VERS software version is not mistaken for the GEDCOM version. Any 7.x value (7.0, a
+     * 7.0 patch level such as 7.0.14, or a future 7.x minor) counts, mirroring the version
+     * detection in the mapping layer; the dotted `7.` prefix keeps a malformed value such as
+     * `70` from matching. A trailing line that may still be truncated by the sniff window is
+     * not trusted unless the stream has ended.
+     *
+     * @param string $head     The buffered header bytes within the sniff window.
+     * @param bool   $complete Whether $head reaches the end of the stream.
+     *
+     * @return bool TRUE when HEAD.GEDC.VERS declares a 7.x version.
+     */
+    private function declaresGedcom7(string $head, bool $complete): bool
+    {
+        $lines = preg_split('/\r\n|\n\r|\r|\n/', $head);
+
+        if ($lines === false) {
+            return false;
+        }
+
+        if (!$complete && !str_ends_with($head, "\n") && !str_ends_with($head, "\r")) {
+            array_pop($lines);
+        }
+
+        $inHead = false;
+        $inGedc = false;
+
+        foreach ($lines as $line) {
+            $matches = [];
+
+            if (preg_match('/^\s*([1-9]?\d)\s+(?:@[^@ ]+@\s+)?([A-Za-z0-9_]+)(?:\s(.*))?$/', $line, $matches) !== 1) {
+                continue;
+            }
+
+            $level = (int) $matches[1];
+            $tag   = strtoupper($matches[2]);
+
+            if ($level === 0) {
+                $inHead = $tag === 'HEAD';
+                $inGedc = false;
+            } elseif ($level === 1) {
+                $inGedc = $inHead && ($tag === 'GEDC');
+            } elseif (($level === 2) && $inGedc && ($tag === 'VERS')) {
+                return str_starts_with(trim($matches[3] ?? ''), '7.');
+            }
+        }
+
+        return false;
     }
 
     /**
