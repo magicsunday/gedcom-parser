@@ -14,8 +14,10 @@ namespace MagicSunday\Gedcom\Exception;
 use Throwable;
 
 /**
- * Marker interface implemented by every exception thrown by this library, so that
- * consumers can catch all GEDCOM parser failures as a single group.
+ * Marker interface implemented by this library's domain exceptions, so that consumers
+ * can catch GEDCOM parser failures as a single group. The one exception is a
+ * non-positive byte cap: that programming error raises the SPL
+ * \InvalidArgumentException, which does not implement this interface.
  *
  * @author  Rico Sonntag <mail@ricosonntag.de>
  * @license https://opensource.org/licenses/MIT

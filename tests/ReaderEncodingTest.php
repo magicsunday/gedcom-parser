@@ -260,9 +260,10 @@ class ReaderEncodingTest extends TestCase
     }
 
     /**
-     * An explicit non-1252 Windows codepage (WINDOWS-1250) is decoded with that exact codepage.
-     * 0xB3 is ł in Windows-1250 but ³ in the Windows-1252 default, so the byte discriminates the
-     * two — proving the specific codepage is honoured rather than always falling back to 1252.
+     * An explicit Windows codepage other than 1252 — WINDOWS-1250 here, one of the honoured
+     * 125x family — is decoded with that exact codepage. 0xB3 is ł in Windows-1250 but ³ in the
+     * Windows-1252 default, so the byte discriminates the two — proving the specific codepage is
+     * honoured rather than always falling back to 1252.
      */
     #[Test]
     public function decodesAnExplicitWindows1250Codepage(): void
@@ -273,7 +274,7 @@ class ReaderEncodingTest extends TestCase
     }
 
     /**
-     * The CP<n> spelling of a Windows codepage is honoured just like WINDOWS-<n>.
+     * The CP<n> spelling of a Windows codepage (CP1250 here) is honoured just like WINDOWS-<n>.
      */
     #[Test]
     public function decodesTheCpSpellingOfAWindowsCodepage(): void

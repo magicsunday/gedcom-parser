@@ -308,8 +308,9 @@ class GedcomDocumentReaderTest extends TestCase
     #[DoesNotPerformAssertions]
     public function readsEveryBundledFixtureWithoutError(string $file): void
     {
-        // The read() call throws on any malformed record, so reaching the end without an exception
-        // is the assertion; the return type already guarantees a GedcomDocument.
+        // The read() call throws on malformed input it cannot contain (a record without an
+        // identifier is skipped rather than throwing), so reaching the end without an exception is
+        // the assertion; the return type already guarantees a GedcomDocument.
         $reader = GedcomDocumentReader::create(
             self::STANDARD_RECORD_CLASSES,
             dirname(__DIR__, 2) . '/docs/spec/gedcom7-registries'

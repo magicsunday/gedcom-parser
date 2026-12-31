@@ -9,7 +9,7 @@ Guide for LLM-based assistants (Claude, Codex, Copilot, …) working in this rep
 ## 1) Project scope & principles
 
 **Objective:** a spec-conformant, streaming **GEDCOM** file parser. It reads
-**GEDCOM 5.5.1** and **GEDCOM 7.0**, the latter with known gaps (#282, #283). The
+**GEDCOM 5.5.1** and **GEDCOM 7.0**, the latter with known gaps (#213, #282, #283). The
 overriding goal is **100 % conformance to the GEDCOM grammar** — the authoritative
 specs are vendored under [`docs/spec/`](docs/spec/) (5.5.1 PDF + errata, 7.0 PDF, and
 the machine-readable 7.0 YAML registry).
@@ -47,8 +47,9 @@ the machine-readable 7.0 YAML registry).
 * Throw **project-specific exceptions** from `MagicSunday\Gedcom\Exception\*`, never bare
   `\RuntimeException` / `\InvalidArgumentException`. Every class in that namespace implements
   `ExceptionInterface` so consumers can `catch (ExceptionInterface $e)`. A non-positive byte
-  cap given to `Reader` is a programming error and raises the SPL class. Carry structured
-  context (offending line, line number, …); avoid method names that clash with
+  cap given to `Reader` is a programming error and is the one exception to that rule: it
+  raises the SPL `\InvalidArgumentException`, which does not implement `ExceptionInterface`.
+  Carry structured context (offending line, line number, …); avoid method names that clash with
   `\Exception` built-ins (`getLine()`/`getCode()` are taken → use `getRawLine()`,
   `getLineNumber()`, …).
 * Never `var_dump()` / `print_r()` / `@`-silence / `trigger_error()`.
@@ -195,7 +196,7 @@ two consecutive clean rounds. For a parser change that is at least:
 * plus general correctness / simplification reviewers.
 
 Compose, never hand-pick a subset. See the repository's audit tooling / the user's
-`audit-all-reviewers` skill.
+`audit-all-reviewers` command.
 
 ---
 
@@ -213,6 +214,7 @@ src/
     Model/**                               # immutable typed records
     ValueObject/**                              # parsed value objects (date/place/age/name/…)
     Encoding/**                                 # ANSEL decoder
+    Enumeration/**                              # typed enumerations (sex, name/medium/pedigree type)
     Exception/**                                # domain exceptions (ExceptionInterface)
 tests/
     *Test.php, files/*.ged                      # PHPUnit + the .ged fixture corpus

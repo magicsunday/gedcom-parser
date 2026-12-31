@@ -10,9 +10,12 @@ source of truth for:
   enumerations, calendars, data types), and
 - the conformance test corpus.
 
-**This directory is excluded from the Composer/`git archive` distribution**
-(`docs/spec/** export-ignore` in `.gitattributes`); it ships in the repository
-only, not in the installed package.
+**The specification documents in this directory are excluded from the
+Composer/`git archive` distribution** (`docs/spec/*.pdf`, `docs/spec/*.html` and
+this README are `export-ignore`d in `.gitattributes`), so they ship in the
+repository only. The machine-readable registry under `gedcom7-registries/` is not
+export-ignored: it ships in the installed package as runtime data the schema
+loader compiles.
 
 ## Contents
 

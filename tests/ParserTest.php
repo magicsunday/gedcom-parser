@@ -273,8 +273,9 @@ class ParserTest extends TestCase
     #[DoesNotPerformAssertions]
     public function parsesFixtureWithoutError(string $file): void
     {
-        // parse() throws on any malformed record, so reaching the end without an exception is the
-        // assertion; the return type already guarantees a GedcomDocument.
+        // parse() throws on malformed input it cannot contain (a record without an identifier is
+        // skipped rather than throwing), so reaching the end without an exception is the assertion;
+        // the return type already guarantees a GedcomDocument.
         $stream = (new StreamFactory())->createStreamFromFile($file);
         (new Parser($stream))->parse();
     }
