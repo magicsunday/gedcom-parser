@@ -205,6 +205,37 @@ class ReaderEncodingTest extends TestCase
     }
 
     /**
+     * A GEDCOM 7.0 document without a byte-order mark is decoded as UTF-8 (#282): 7.0 files
+     * carry no HEAD.CHAR, so the HEAD.GEDC.VERS value must decide before the 5.5.1 ANSEL
+     * default applies, or non-ASCII text is garbled.
+     */
+    #[Test]
+    public function decodesGedcom70WithoutBomAsUtf8(): void
+    {
+        $stream = $this->rewoundStream(
+            "0 HEAD\n1 GEDC\n2 VERS 7.0\n0 @I1@ INDI\n1 NAME José /X/\n0 TRLR\n"
+        );
+
+        self::assertSame('José /X/', $this->firstNameValue($stream));
+    }
+
+    /**
+     * Only HEAD.GEDC.VERS counts as the GEDCOM version: a SOUR.VERS software version in a
+     * 5.5.1 header without CHAR must not switch the decoding to UTF-8, so the ANSEL default
+     * still applies.
+     */
+    #[Test]
+    public function doesNotTreatSourceVersionAsGedcom70(): void
+    {
+        // No HEAD.CHAR anywhere; the 0xCF byte is ANSEL "es zet".
+        $stream = $this->rewoundStream(
+            "0 HEAD\n1 SOUR X\n2 VERS 7.0\n1 GEDC\n2 VERS 5.5.1\n0 @I1@ INDI\n1 NAME \xCF\n0 TRLR\n"
+        );
+
+        self::assertSame('ß', $this->firstNameValue($stream));
+    }
+
+    /**
      * Documented known limitation: an ANSEL combining mark split from its base across a
      * CONC continuation does not compose, because the reader decodes per physical line while
      * CONC/CONT concatenation happens later. The correct fix (decode after assembly) is
